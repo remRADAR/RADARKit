@@ -1,0 +1,10 @@
+{
+  "_comment": "Source of truth for the link-preview image. Change the url (or the crop) here and the og-image workflow rebuilds public/media/og-chudyalmeida.jpg from it, so the committed JPEG is always reproducible from this file instead of being hand-tooled.",
+  "url": "https://teamily-storage.becdn.net/im/images/6264847858524964/9fcb1cd9-1315-4788-bebf-a7199d459329.msg_picture_1a229c333f611bf6fdc92b91ee0d93e7_0.webp",
+  "output": "public/media/og-chudyalmeida.jpg",
+  "width": 1200,
+  "height": 630,
+  "quality": 82,
+  "focus_x": 0.3,
+  "focus_y": 0.5
+}

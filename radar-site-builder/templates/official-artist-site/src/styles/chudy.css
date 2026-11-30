@@ -1,0 +1,16 @@
+/* Chudy Almeida direction: After-dark Maputo editorial. */
+:root {
+  --gold: #ff6b4a;
+  --gold-bright: #ff9b83;
+  --gold-faint: rgba(255, 107, 74, 0.24);
+}
+
+.eyebrow, .serif-italic, .editorial-link:hover, .editorial-link:focus-visible,
+.nav__link:hover, .nav__link:focus-visible { color: var(--gold); }
+
+::selection { background: var(--gold); color: #120b0a; }
+.masthead__stage::after { background: radial-gradient(ellipse 46% 38% at 74% 32%, rgba(255,107,74,.18), transparent 70%); }
+.editorial-work__item::before { background: var(--gold); }
+.masthead__stage { background: radial-gradient(ellipse at 74% 30%, #35211f 0%, #1a1514 31%, #11100f 56%, #0b0b0a 100%); }
+.editorial-band { background: linear-gradient(110deg, #1b1413, #0a0a0a 75%); }
+.release-visual, .release-visual[data-artwork] { background: radial-gradient(ellipse at 72% 26%, #3b2420, #171312 50%, #090909 100%); }

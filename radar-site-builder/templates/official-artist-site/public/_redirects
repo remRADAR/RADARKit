@@ -1,0 +1,7 @@
+# Cloudflare Pages SPA fallback.
+# The app is a client-side React Router SPA (/, /catalog, /catalog/:id, /press,
+# /media, /artist). Pages serves real files first, so hashed assets, /media/*,
+# /fonts/*, /sitemap.xml and /robots.txt are unaffected. Any other path is
+# handed to index.html with a 200 so deep links and refreshes resolve instead of
+# returning 404. Pages Functions (functions/api/*) take precedence over this rule.
+/*    /index.html   200

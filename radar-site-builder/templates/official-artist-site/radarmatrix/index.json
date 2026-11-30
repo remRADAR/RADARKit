@@ -1,0 +1,164 @@
+{
+  "$schema": "./index.schema.json",
+  "name": "radarmatrix-website-builder-index",
+  "version": "1.0.0",
+  "status": "reference",
+  "description": "Machine-readable index of the RADAR Website Engine, derived from docs/RADARKIT_WEBSITE_ENGINE_REFERENCE.md. This is the entry point RADARMatrix reads to know which components, templates, schemas and motion settings a generated artist site is built from. It describes what exists in remRADAR/chudyalmeida (branch feature/radar-master-build-finalize); anything not yet implemented is marked status 'proposed'.",
+  "source": {
+    "repository": "remRADAR/chudyalmeida",
+    "branch": "feature/radar-master-build-finalize",
+    "referenceDocument": "docs/RADARKIT_WEBSITE_ENGINE_REFERENCE.md",
+    "designSystem": "docs/DESIGN_SYSTEM.md",
+    "interactionAndMotion": "docs/INTERACTION_AND_MOTION.md",
+    "motionSpecs": "docs/LUMORA_MOTION_SPECS.md"
+  },
+
+  "theming": {
+    "contract": "Load tokens.css unchanged, then override exactly three variables.",
+    "baseTokens": "src/styles/tokens.css",
+    "overrideVariables": ["--gold", "--gold-bright", "--gold-faint"],
+    "example": {
+      "file": "src/styles/chudy.css",
+      "values": {
+        "--gold": "#ff6b4a",
+        "--gold-bright": "#ff9b83",
+        "--gold-faint": "rgba(255, 107, 74, 0.24)"
+      }
+    },
+    "rule": "Never fork the token file per artist. A different typographic voice is a --font-* override, not a new stylesheet."
+  },
+
+  "motion": {
+    "tokens": {
+      "--dur-fast": "220ms",
+      "--dur": "480ms",
+      "--dur-slow": "900ms",
+      "--dur-reveal": "1100ms",
+      "--ease-out": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "--ease-in-out": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "--ease-spring": "cubic-bezier(0.34, 1.4, 0.5, 1)"
+    },
+    "reveal": {
+      "optIn": "data-reveal",
+      "staggerAttribute": "data-reveal-delay",
+      "engineProp": "reveal: true",
+      "implementation": "src/lib/motion.js#useReveal",
+      "note": "rAF-throttled geometry check, not an IntersectionObserver, so a fast scroll cannot strand a node at opacity 0."
+    },
+    "reducedMotion": "Handled once in the primitive, not per component. Resolves to the resting state.",
+    "lumoraLayer": {
+      "status": "installed",
+      "spec": "src/motion/spec.js",
+      "table": "docs/LUMORA_MOTION_SPECS.md",
+      "styles": "src/styles/motion-lumora.css",
+      "components": "src/components/MotionKit.jsx",
+      "scope": "Animation only — scroll, flow and interaction. No Lumora colour, type or layout is imported.",
+      "appliedTo": [
+        { "surface": "page-head title", "routes": ["/catalog", "/artist", "/press", "/media", "/catalog/:id"], "effect": "masked line reveal", "spec": "900ms cubic-bezier(0.215,0.61,0.355,1)", "component": "PageTitle" },
+        { "surface": "catalogue row", "routes": ["/catalog"], "effect": "fill + padding shift", "spec": "spring 240/26", "variant": "row-catalogue" },
+        { "surface": "press item", "routes": ["/press"], "effect": "lift", "spec": "spring 260/22", "variant": "press", "note": "writes translate, not transform, so it composes with the scroll entrance" },
+        { "surface": "home intro", "routes": ["/"], "effect": "word reveal", "spec": "700ms cubic-bezier(0.165,0.84,0.44,1), 35ms stagger", "component": "WordReveal" },
+        { "surface": "home stats", "routes": ["/"], "effect": "count-up", "spec": "top bottom → center center, 30ms throttle", "component": "CountUp" }
+      ],
+      "verification": {
+        "unit": "npm test",
+        "browser": "node scripts/motion-check.mjs"
+      }
+    }
+  },
+
+  "components": [
+    { "id": "SiteHeader", "source": "src/components/Layout.jsx#Header", "generic": true, "inputs": ["nav[]", "wordmark", "latestItem"], "status": "implemented" },
+    { "id": "SiteFooter", "source": "src/components/Layout.jsx#Footer", "generic": true, "inputs": ["nav[]", "profileLinks[]", "note"], "status": "implemented" },
+    { "id": "ArtworkPlate", "source": "src/components/ReleaseArtwork.jsx", "generic": true, "inputs": ["title", "kind", "year", "coverSrc?"], "status": "implemented" },
+    { "id": "PlayableArtwork", "source": "src/components/PlayableReleaseArtwork.jsx", "generic": true, "inputs": ["item", "media?"], "status": "implemented" },
+    { "id": "CatalogueRow", "source": "src/components/ReleaseRow.jsx", "generic": true, "inputs": ["item", "showTracks"], "status": "implemented" },
+    { "id": "MediaEmbed", "source": "src/pages/Media.jsx#VideoPlayer", "generic": true, "inputs": ["provider", "videoId", "poster"], "status": "implemented", "limitation": "YouTube only; no provider interface yet" },
+    { "id": "StatusBadge", "source": "src/components/ReleaseRow.jsx#Verified", "generic": true, "inputs": ["state"], "status": "implemented" },
+    { "id": "ExternalLink", "source": "src/components/ReleaseRow.jsx#ExtLink", "generic": true, "inputs": ["href", "label"], "status": "implemented" },
+    { "id": "ResponsiveImage", "source": "src/components/Img.jsx", "generic": true, "inputs": ["src", "srcSet", "sizes", "priority"], "status": "implemented" },
+    { "id": "useReveal", "source": "src/lib/motion.js#useReveal", "generic": true, "inputs": ["deps"], "status": "implemented" },
+    { "id": "PageTitle", "source": "src/components/MotionKit.jsx#PageTitle", "generic": true, "inputs": ["children", "accent"], "status": "implemented", "note": "Masked line reveal; CSS animation so it never depends on JS to be visible." },
+    { "id": "SpringHover", "source": "src/components/MotionKit.jsx#SpringHover", "generic": true, "inputs": ["variant", "spring", "trigger"], "status": "implemented" },
+    { "id": "WordReveal", "source": "src/components/MotionKit.jsx#WordReveal", "generic": true, "inputs": ["text", "emphasis", "stagger"], "status": "implemented" },
+    { "id": "CountUp", "source": "src/components/MotionKit.jsx#CountUp", "generic": true, "inputs": ["value", "suffix"], "status": "implemented" },
+    { "id": "VoiceNote", "source": "src/pages/Home.jsx#VoiceNote", "generic": false, "reason": "depends on a cleared audio introduction", "status": "implemented" },
+    { "id": "SpotifyPlayer", "source": "src/pages/Home.jsx#SpotifyPlayer", "generic": false, "reason": "depends on the artist's streaming platform", "status": "implemented" },
+    { "id": "PlatformRail", "source": "src/pages/Home.jsx#PlatformRail", "generic": false, "reason": "platform list is artist data", "status": "implemented" }
+  ],
+
+  "templates": [
+    { "id": "artist-home", "path": "/", "source": "src/pages/Home.jsx", "status": "implemented" },
+    { "id": "catalogue", "path": "/catalog", "source": "src/pages/Catalog.jsx", "status": "implemented" },
+    { "id": "release-detail", "path": "/catalog/:id", "source": "src/pages/ReleaseDetail.jsx", "status": "implemented" },
+    { "id": "press-archive", "path": "/press", "source": "src/pages/Press.jsx", "status": "implemented" },
+    { "id": "media-archive", "path": "/media", "source": "src/pages/Media.jsx", "status": "implemented" },
+    { "id": "artist-profile", "path": "/artist", "source": "src/pages/Artist.jsx", "status": "implemented" }
+  ],
+
+  "schemas": {
+    "artist": {
+      "fields": ["id", "displayName", "monogram", "roleLine", "originLine", "genreLine", "label", "shortBio", "longBio", "genres", "themes", "links", "profileLinks", "contact"],
+      "source": "src/content/artist.js"
+    },
+    "release": {
+      "fields": ["id", "title", "kind", "year", "sortDate", "trackCount", "featured", "summary", "tracks", "verified", "videoId", "note", "links"],
+      "note": "No artwork field — covers resolve through the asset registry.",
+      "source": "src/content/releases.js"
+    },
+    "asset": {
+      "fields": ["id", "path", "kind", "alt", "width", "height", "owner", "permission", "approved", "notes"],
+      "permissionValues": ["cleared", "pending", "denied"],
+      "source": "src/lib/artwork.js"
+    },
+    "pressItem": { "source": "src/content/press.js" },
+    "mediaItem": { "source": "src/content/media.js" },
+    "source": { "source": "src/content/sources.js" }
+  },
+
+  "dataFlow": [
+    "artist.json",
+    "content modules",
+    "lib/catalog.js (sort, split, stats)",
+    "templates",
+    "components"
+  ],
+
+  "assetApproval": {
+    "rule": "The renderer only emits an <img> when permission === 'cleared' and approved === true; otherwise it emits the designed plate, announced as pending.",
+    "buildChecks": [
+      "fail if any file in the public media directory lacks an Asset record",
+      "fail if two artists' asset registries share a file hash"
+    ]
+  },
+
+  "responsive": {
+    "breakpoints": [520, 760, 820, 1024],
+    "acceptanceSweep": "6 routes x 7 widths, asserting no overflow, no broken images, one h1, no console errors"
+  },
+
+  "build": {
+    "command": "npm run build",
+    "output": "dist/",
+    "runtime": "static bundle, no server runtime",
+    "optional": "functions/api/ai.js must not be required for the site to work"
+  },
+
+  "honestyRules": [
+    "Never ship another artist's asset.",
+    "Never render a broken image.",
+    "Never build a control that does nothing.",
+    "Never let a green test suite stand in for a browser check.",
+    "Never invent a destination."
+  ],
+
+  "openItems": [
+    "Asset registry is a Map in artwork.js; must become a store with ownership and approval.",
+    "Theme is a CSS file; must become three variables in config.",
+    "Section order is hardcoded in Home.jsx; must become config.",
+    "Platform list is a literal array; must come from artist data.",
+    "EPK template is Chudy-specific copy; must be a template with slots.",
+    "Press archive assumes a fixed set of outlets; must be generic.",
+    "Video provider is YouTube-only; needs a provider interface."
+  ]
+}

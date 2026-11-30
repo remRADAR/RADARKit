@@ -1,0 +1,636 @@
+/* ============================================================================
+   Lumora motion layer — scroll, flow and interaction
+   ----------------------------------------------------------------------------
+   Source: the Lumora design prompt (getlayers.ai), whose own closing note scopes
+   it: "We want this to just influence the animation css (scroll, flow and
+   interaction of the portal)".
+
+   WHAT THIS FILE IS
+   The motion vocabulary only. Every value here is transcribed from the prompt
+   and recorded in src/motion/spec.js. Nothing from Lumora's palette, type or
+   layout is imported: colour comes from RADARSite's tokens (--ink, --bone,
+   --gold, --gold-bright, --gold-faint) and the artist override in chudy.css, so
+   the site keeps its own identity and only its movement changes.
+
+   WHAT THIS FILE IS NOT
+   It does not replace src/styles/motion.css. That file owns the reveal,
+   parallax, pin, marquee and cursor primitives and stays authoritative. This
+   layer adds the pieces the prompt specifies that the site did not have:
+   spring-driven hover, a scroll-triggered count-up, a word reveal, a masked
+   line reveal with the prompt's stagger, and the loader/clock chrome.
+
+   THE TWO RULES FROM motion.css STILL HOLD
+   1. Nothing depends on an animation to become visible.
+   2. prefers-reduced-motion resolves to the RESTING state, not a faster
+      animation.
+   ========================================================================== */
+
+:root {
+  /* ---- spring configs, as tension/friction (see src/motion/spec.js) ------ */
+  --lum-spring-header: 210 26;
+  --lum-spring-hover: 320 18;
+  --lum-spring-nav: 320 22;
+  --lum-spring-social: 320 16;
+  --lum-spring-partner: 320 20;
+  --lum-spring-tile: 300 18;
+  --lum-spring-row: 240 26;
+  --lum-spring-arrow: 300 18;
+  --lum-spring-card: 260 22;
+  --lum-spring-badge: 280 18;
+  --lum-spring-reveal-tight: 180 26;
+  --lum-spring-reveal: 200 24;
+  --lum-spring-watermark: 120 30;
+  --lum-spring-loader: 220 30;
+  --lum-spring-loader-fade: 260 26;
+  --lum-spring-carousel: 300 28;
+  --lum-spring-overlay: 280 32;
+  --lum-spring-modal: 260 30;
+
+  /* ---- the prompt's own spring → curve approximations -------------------- */
+  --lum-curve-210-26: cubic-bezier(0.22, 1, 0.36, 1);   /* ~0.7s  */
+  --lum-curve-200-24: cubic-bezier(0.16, 1, 0.3, 1);    /* ~0.8s  */
+  --lum-curve-320-18: cubic-bezier(0.2, 0.8, 0.2, 1);   /* ~0.35s */
+
+  /* ---- named easings ---------------------------------------------------- */
+  --lum-ease-line: cubic-bezier(0.215, 0.61, 0.355, 1);  /* easeOutCubic */
+  --lum-ease-word: cubic-bezier(0.165, 0.84, 0.44, 1);   /* easeOutQuart */
+
+  /* ---- durations -------------------------------------------------------- */
+  --lum-dur-line: 900ms;
+  --lum-dur-word: 700ms;
+  --lum-dur-loader: 1300ms;
+  --lum-dur-hover: 350ms;
+  --lum-dur-reveal: 800ms;
+  --lum-dur-reveal-tight: 800ms;
+  --lum-dur-carousel: 300ms;   /* prompt: dots "transition:all .3s"; swap is spring 300/28 */
+  --lum-dur-overlay: 500ms;    /* prompt: nav item "transition:all .5s ease-out" */
+  /* The prompt gives the modal as spring 260/30 with no duration. The nearest
+     documented approximation (200/24 ≈ 0.8s) is used rather than inventing one. */
+  --lum-dur-modal: 800ms;
+
+  /* ---- staggers --------------------------------------------------------- */
+  --lum-stagger-hero-line: 120ms;
+  --lum-stagger-footer-line: 100ms;
+  --lum-stagger-word: 35ms;
+  --lum-stagger-create: 120ms;
+  --lum-stagger-portfolio: 90ms;
+  --lum-stagger-services: 80ms;
+  --lum-stagger-stats: 90ms;
+  --lum-stagger-nav: 45ms;
+  --lum-stagger-nav-base: 80ms;
+
+  /* ---- entrance delays after the loader reports ready ------------------- */
+  --lum-delay-header: 150ms;
+  --lum-delay-eyebrow: 200ms;
+  --lum-delay-headline: 250ms;
+  --lum-delay-watermark: 300ms;
+  --lum-delay-card: 400ms;
+  --lum-delay-partners: 550ms;
+  --lum-delay-rating: 650ms;
+  --lum-delay-ctas: 750ms;
+  --lum-delay-status: 900ms;
+}
+
+/* ============================================================== hover ==== */
+/* The prompt's hover vocabulary, expressed as one custom property.
+   `useSpringHover` writes --spring 0 → 1; these rules read it. Because the
+   transform is declared here, the design tokens stay in the stylesheet and the
+   JS only ever produces a number. */
+
+[data-spring] {
+  --spring: 0;
+  will-change: transform;
+}
+
+/* Logo / menu / badge / pill: scale 1 → 1.04 */
+[data-spring='scale'] {
+  transform: scale(calc(1 + var(--spring) * 0.04));
+  transition: transform var(--lum-dur-hover) var(--lum-curve-320-18);
+}
+
+/* Social chips: scale 1 → 1.18 */
+[data-spring='scale-lg'] {
+  transform: scale(calc(1 + var(--spring) * 0.18));
+  transition: transform var(--lum-dur-hover) var(--lum-curve-320-18);
+}
+
+/* Nav items and animated links: translateY 0 → -2px, opacity .8 → 1 */
+[data-spring='lift'] {
+  transform: translate3d(0, calc(var(--spring) * -2px), 0);
+  opacity: calc(0.8 + var(--spring) * 0.2);
+  transition: transform var(--lum-dur-hover) var(--lum-curve-320-18),
+    opacity var(--lum-dur-hover) var(--lum-curve-320-18);
+}
+
+/* Animated links: translateX 0 → 4px, opacity .65 → 1 */
+[data-spring='slide'] {
+  transform: translate3d(calc(var(--spring) * 4px), 0, 0);
+  opacity: calc(0.65 + var(--spring) * 0.35);
+  transition: transform var(--lum-dur-hover) var(--lum-curve-320-18),
+    opacity var(--lum-dur-hover) var(--lum-curve-320-18);
+}
+
+/* Footer legal links: translateX 0 → 3px, opacity .7 → 1 */
+[data-spring='slide-sm'] {
+  transform: translate3d(calc(var(--spring) * 3px), 0, 0);
+  opacity: calc(0.7 + var(--spring) * 0.3);
+  transition: transform var(--lum-dur-hover) var(--lum-curve-320-18),
+    opacity var(--lum-dur-hover) var(--lum-curve-320-18);
+}
+
+/* CreateBand tiles: scale 1 → 1.03 */
+[data-spring='tile'] {
+  transform: scale(calc(1 + var(--spring) * 0.03));
+  transition: transform var(--lum-dur-hover) var(--lum-curve-320-18);
+}
+
+/* Portfolio card: translateY 0 → -8px, scale 1 → 1.012 */
+[data-spring='card'] {
+  transform: translate3d(0, calc(var(--spring) * -8px), 0) scale(calc(1 + var(--spring) * 0.012));
+  transition: transform var(--lum-dur-hover) var(--lum-curve-320-18);
+}
+
+/* Portfolio badge: rotate 0 → 45deg, scale 1 → 1.08 */
+[data-spring='badge'] {
+  transform: rotate(calc(var(--spring) * 45deg)) scale(calc(1 + var(--spring) * 0.08));
+  transition: transform var(--lum-dur-hover) var(--lum-curve-320-18);
+}
+
+/* Services arrow: translateX 0 → 5px */
+[data-spring='arrow'] {
+  transform: translate3d(calc(var(--spring) * 5px), 0, 0);
+  transition: transform var(--lum-dur-hover) var(--lum-curve-320-18);
+}
+
+/* Services row: the fill and the padding shift together. */
+[data-spring='row'] {
+  background: color-mix(in srgb, var(--bone) calc(var(--spring) * 6%), transparent);
+  padding-inline: calc(1.5rem + var(--spring) * 0.5rem);
+  transition: background var(--lum-dur-hover) var(--lum-curve-320-18),
+    padding-inline var(--lum-dur-hover) var(--lum-curve-320-18);
+}
+
+/* Partner names: translateY 0 → -2px, opacity .7 → 1 */
+[data-spring='partner'] {
+  transform: translate3d(0, calc(var(--spring) * -2px), 0);
+  opacity: calc(0.7 + var(--spring) * 0.3);
+  transition: transform var(--lum-dur-hover) var(--lum-curve-320-18),
+    opacity var(--lum-dur-hover) var(--lum-curve-320-18);
+}
+
+/* ------------------------------------------------------------------------
+   Catalogue rows and press items
+   ------------------------------------------------------------------------
+   The prompt's "service row" is the closest analogue to a catalogue row: a
+   full-width list row that fills and shifts its padding on hover, spring
+   240/26. The END STATE here is the site's own, not Lumora's — the fill is the
+   site's rgba(255,255,255,.028) and the padding lands on the 1rem the existing
+   .rel:hover already used. Only the movement is borrowed.
+   ---------------------------------------------------------------------- */
+
+[data-spring='row-catalogue'] {
+  background: rgba(255, 255, 255, calc(var(--spring) * 0.028));
+  /* Lands on the 1rem the existing .rel:hover used, from whatever the row's
+     resting padding is at this breakpoint. */
+  padding-inline: calc(var(--rel-pad, 0.25rem) + var(--spring) * (1rem - var(--rel-pad, 0.25rem)));
+}
+
+@media (min-width: 760px) {
+  [data-spring='row-catalogue'] { --rel-pad: 0.5rem; }
+}
+
+/* Press items: the site's own -4px lift, driven by the prompt's card spring
+   (260/22) instead of a fixed 520ms transition.
+
+   This uses the independent `translate` property rather than `transform`,
+   because animation.css already runs a scroll-driven `editorial-card-in`
+   entrance on .press-item that animates `transform`. Two rules writing the same
+   property means the later one wins and the spring is silently dead; `translate`
+   composes with `transform`, so the entrance and the hover both survive. */
+[data-spring='press'] {
+  translate: 0 calc(var(--spring) * -4px);
+  background: rgba(255, 255, 255, calc(var(--spring) * 0.022));
+}
+
+/* ============================================================= reveal ==== */
+/* Masked line reveal. Each line sits in an overflow-hidden mask and rises from
+   105% to 0. The prompt's line reveal is 900ms easeOutCubic; the stagger is set
+   per line by useLineReveal. */
+
+.lum-lines { display: block; }
+
+.lum-lines__mask {
+  display: block;
+  overflow: hidden;
+  /* Descenders on a tight display face would otherwise be clipped. */
+  padding-block: 0.06em;
+  margin-block: -0.06em;
+}
+
+.lum-lines__line {
+  display: block;
+  transform: translate3d(0, 105%, 0);
+  opacity: 0;
+  transition:
+    transform var(--lum-dur-line) var(--lum-ease-line),
+    opacity var(--lum-dur-line) var(--lum-ease-line);
+}
+
+.lum-lines__line.is-in {
+  transform: none;
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------------
+   Page-head titles (Catalogue, Artist, Press, Media, Release detail)
+   ------------------------------------------------------------------------
+   The prompt's masked line reveal, applied to the oversized page title: the
+   line rises out of an overflow-hidden mask instead of fading up from 30px.
+
+   This one is a CSS animation rather than a scroll-triggered hook, for two
+   reasons. A page head is always above the fold, so there is nothing to wait
+   for; and rule 1 of motion.css says nothing may depend on JS to become
+   visible. A CSS animation with `both` runs on mount whether or not the hook
+   ever fires, so the title can never be stranded inside its mask.
+
+   Timing is the prompt's line reveal: 900ms easeOutCubic. The existing
+   `title-rise` keyframe in motion.css is switched off for these titles so the
+   two never run together.
+   ---------------------------------------------------------------------- */
+
+.page-head__title.lum-title {
+  animation: none;
+}
+
+.lum-title .lum-lines__mask {
+  /* The poster face is set at line-height .84, so the line box is shorter than
+     the glyphs: measured in Chromium the ink overflows it by up to 0.133em
+     above and 0.125em below. 0.1em was not enough and shaved the descender on
+     "Chudy Almeida" (the only page title with a descender) at 5 of 7 widths.
+     0.14em clears the worst case with margin. The negative margin is equal and
+     opposite, so the mask's flow box and the title's position are unchanged —
+     only the clip box grows. */
+  padding-block: 0.14em;
+  margin-block: -0.14em;
+}
+
+.lum-title .lum-lines__line {
+  animation: lum-title-rise var(--lum-dur-line) var(--lum-ease-line) both;
+}
+
+@keyframes lum-title-rise {
+  from {
+    transform: translate3d(0, 105%, 0);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Word reveal for the About statement: translateY 24px → 0, opacity 0 → 1. */
+.lum-words { display: inline; }
+.lum-word {
+  display: inline-block;
+  transform: translate3d(0, 24px, 0);
+  opacity: 0;
+  transition:
+    transform var(--lum-dur-word) var(--lum-ease-word),
+    opacity var(--lum-dur-word) var(--lum-ease-word);
+}
+
+.lum-word.is-in {
+  transform: none;
+  opacity: 1;
+}
+
+/* ============================================================== stats ==== */
+/* The count-up number. Tabular figures so the width does not jitter as the
+   digits change. */
+
+.lum-stat__value {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* ============================================================== clock ==== */
+
+.lum-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bone-faint);
+}
+
+.lum-clock__time {
+  min-width: 3.5rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--bone-dim);
+}
+
+.lum-clock__sep { opacity: 0.4; }
+
+/* ============================================================= loader ==== */
+/* The intro loader. The prompt's loader is a full-screen dark panel that counts
+   000 → 100 and slides up. Here it is scoped to the site's own ink ground and
+   gold accent, and it is opt-in: the site's documented behaviour is a static
+   SPA with no blocking loader (docs/INTERACTION_AND_MOTION.md §1), so this is
+   only mounted when a page explicitly asks for it. */
+
+.lum-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  background: var(--ink);
+  color: var(--bone);
+  border-radius: 0 0 1.1rem 1.1rem;
+  transition: transform var(--lum-dur-reveal) var(--lum-curve-210-26);
+}
+
+.lum-loader.is-out {
+  transform: translate3d(0, -100%, 0);
+}
+
+.lum-loader__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+  transition:
+    opacity var(--lum-dur-reveal) var(--lum-curve-200-24),
+    transform var(--lum-dur-reveal) var(--lum-curve-200-24);
+}
+
+.lum-loader.is-out .lum-loader__content {
+  opacity: 0;
+  transform: translate3d(0, -12px, 0);
+}
+
+.lum-loader__tagline {
+  max-width: 24ch;
+  font-size: 0.875rem;
+  color: var(--bone-faint);
+}
+
+.lum-loader__progress {
+  width: min(22rem, 72vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.lum-loader__track {
+  height: 1px;
+  background: var(--ink-line-strong);
+}
+
+.lum-loader__fill {
+  height: 100%;
+  background: var(--gold);
+  transition: width 100ms ease-out;
+}
+
+.lum-loader__meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--bone-faint);
+}
+
+.lum-loader__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--bone-dim);
+}
+
+/* ============================================================ carousel ==== */
+/* The hero card carousel swap: the outgoing item slides ±14px and fades, the
+   incoming one enters from -14px. */
+
+.lum-carousel__item {
+  transition:
+    opacity var(--lum-dur-carousel) var(--lum-curve-320-18),
+    transform var(--lum-dur-carousel) var(--lum-curve-320-18);
+}
+
+.lum-carousel__item[data-state='out-up'] {
+  opacity: 0;
+  transform: translate3d(0, -14px, 0);
+}
+
+.lum-carousel__item[data-state='out-down'] {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+}
+
+.lum-carousel__item[data-state='in'] {
+  opacity: 1;
+  transform: none;
+}
+
+.lum-carousel__dot {
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--ink-line-strong);
+  transition: all 300ms var(--lum-curve-320-18);
+}
+
+.lum-carousel__dot[data-active='true'] {
+  width: 1rem;
+  background: var(--bone-dim);
+}
+
+.lum-carousel__dot[data-active='false'] {
+  width: 0.375rem;
+}
+
+/* ============================================================== modal ==== */
+
+.lum-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--ink) 70%, transparent);
+  backdrop-filter: blur(16px);
+  opacity: 0;
+  transition: opacity var(--lum-dur-modal) var(--lum-curve-200-24);
+}
+
+.lum-modal.is-open { opacity: 1; }
+
+.lum-modal__panel {
+  position: relative;
+  width: 100%;
+  max-width: 32rem;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: var(--ink-panel);
+  border: 1px solid var(--ink-line);
+  padding: 1.5rem;
+  transform: translate3d(0, 28px, 0);
+  transition: transform var(--lum-dur-modal) var(--lum-curve-200-24);
+}
+
+.lum-modal.is-open .lum-modal__panel { transform: none; }
+
+@media (min-width: 640px) {
+  .lum-modal { align-items: center; }
+  .lum-modal__panel { padding: 2rem; }
+}
+
+/* ============================================================ nav menu ==== */
+/* The full-screen nav overlay: items stagger in at index * 45ms + 80ms. */
+
+.lum-nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 115;
+  display: flex;
+  flex-direction: column;
+  background: var(--ink);
+  color: var(--bone);
+  opacity: 0;
+  transition: opacity var(--lum-dur-overlay) var(--lum-curve-200-24);
+}
+
+.lum-nav-overlay.is-open { opacity: 1; }
+
+.lum-nav-overlay__item {
+  opacity: 0;
+  transform: translate3d(0, 1rem, 0);
+  transition:
+    opacity var(--lum-dur-overlay) var(--lum-ease-line),
+    transform var(--lum-dur-overlay) var(--lum-ease-line);
+}
+
+.lum-nav-overlay.is-open .lum-nav-overlay__item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * var(--lum-stagger-nav) + var(--lum-stagger-nav-base));
+}
+
+/* ============================================================ reduced ==== */
+
+@media (prefers-reduced-motion: reduce) {
+  /* Resolve to the resting state, not a faster animation. */
+  [data-spring] {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+  /* The row/press variants also move background and padding; reset those too,
+     or a reduced-motion reader is left with a half-filled row. */
+  [data-spring='row-catalogue'],
+  [data-spring='press'] {
+    background: none !important;
+    padding-inline: var(--rel-pad, 0.25rem) !important;
+    translate: none !important;
+  }
+
+  .lum-lines__line,
+  .lum-word {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .lum-loader,
+  .lum-loader__content,
+  .lum-modal,
+  .lum-modal__panel,
+  .lum-nav-overlay,
+  .lum-nav-overlay__item,
+  .lum-carousel__item {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .lum-loader { display: none; }
+}
+
+/* Touch devices: no hover springs. */
+@media (hover: none) {
+  [data-spring] {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  [data-spring='row-catalogue'],
+  [data-spring='press'] {
+    background: none !important;
+    padding-inline: var(--rel-pad, 0.25rem) !important;
+    translate: none !important;
+  }
+}
+
+/* ============================================================== stats ==== */
+/* The catalogue-at-a-glance band on the home page. Motion only: the count-up
+   number is tabular so its width does not jitter as the digits change. */
+
+.chudy-stats {
+  margin: 0 1.65rem 2rem;
+  padding-block: 1.6rem;
+  border-block: 1px solid var(--ink-line);
+}
+
+.chudy-stats__list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.4rem 1rem;
+}
+
+.chudy-stats__list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.chudy-stats__list .lum-stat__value {
+  font-family: var(--font-poster);
+  font-weight: 900;
+  font-size: clamp(1.9rem, 7vw, 3rem);
+  line-height: 0.9;
+  color: var(--bone);
+}
+
+.chudy-stats__list li > span:last-child {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bone-faint);
+}
+
+@media (min-width: 760px) {
+  .chudy-stats { margin-inline: 3rem; }
+  .chudy-stats__list { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* The header clock is chrome, not content: hide it on narrow screens where the
+   header already carries the wordmark, the latest-release chip and the burger. */
+.hdr__clock { display: none; }
+
+@media (min-width: 1100px) {
+  .hdr__clock { display: inline-flex; }
+}
