@@ -11,4 +11,5 @@
   <url><loc>https://chudyalmeida.com/press</loc><priority>0.8</priority></url>
   <url><loc>https://chudyalmeida.com/media</loc><priority>0.8</priority></url>
   <url><loc>https://chudyalmeida.com/artist</loc><priority>0.8</priority></url>
+  <url><loc>https://chudyalmeida.com/latest</loc></url>
 </urlset>

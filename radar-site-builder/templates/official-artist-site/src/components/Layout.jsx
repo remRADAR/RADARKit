@@ -19,7 +19,7 @@ export function Header() {
   const [solid, setSolid] = useState(false);
   const location = useLocation();
   const firstRender = useRef(true);
-  const latest = featuredRelease();
+  const latest = featuredRelease() ?? { id: 'catalogue-pending', title: 'Catalogue pending' };
 
   useScrollLock(open);
 
@@ -61,7 +61,7 @@ export function Header() {
           </nav>
 
           <div className="hdr__aside">
-            <Link className="hdr__latest" to={`/catalog/${latest.id}`} aria-label={`Latest release: ${latest.title}`}>
+            <Link className="hdr__latest" to="/latest" aria-label={`Latest release: ${latest.title}`}>
               <span className="hdr__latest-mark" aria-hidden="true">{artist.monogram}</span>
               <span className="hdr__latest-copy"><small>Latest release</small><b>{latest.title}</b></span>
             </Link>

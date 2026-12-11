@@ -8,10 +8,11 @@ export const site = {
 };
 export const nav = [
   { to: '/', label: 'Home', index: '01' },
-  { to: '/catalog', label: 'Catalog', index: '02' },
-  { to: '/press', label: 'Press', index: '03' },
-  { to: '/media', label: 'Media', index: '04' },
-  { to: '/artist', label: 'Artist', index: '05' },
+  { to: '/latest', label: 'Latest', index: '02' },
+  { to: '/catalog', label: 'Catalog', index: '03' },
+  { to: '/press', label: 'Press', index: '04' },
+  { to: '/media', label: 'Media', index: '05' },
+  { to: '/artist', label: 'Artist', index: '06' },
 ];
 export const homeCopy = {
   eyebrow: 'Maputo · Mozambique · Global citizen',

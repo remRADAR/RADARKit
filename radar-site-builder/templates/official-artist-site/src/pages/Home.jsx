@@ -80,6 +80,7 @@ export default function Home() {
   const l1Ref = useRef(null);
   const l2Ref = useRef(null);
   const capRef = useRef(null);
+  const latestRef = useRef(null);
   const hintRef = useRef(null);
   const pagerRef = useRef(null);
   const crossRef = useRef(null);
@@ -99,7 +100,7 @@ export default function Home() {
   const [checkpointIdx, setCheckpointIdx] = useState(0);
 
   const featured = useMemo(
-    () => soloReleases.find((r) => r.id === 'unshakable') ?? soloReleases[0],
+    () => soloReleases.find((r) => r.featured) ?? soloReleases[0] ?? { id: 'catalog', title: 'Portfolio archive', kind: 'Archive', year: null },
     [],
   );
 
@@ -442,6 +443,13 @@ export default function Home() {
         ruleRef.current.style.top = '50%';
       }
 
+      if (latestRef.current) {
+        const latestA = span(pp, 0.58, 0.74) * (1 - span(pp, 0.9, 1));
+        latestRef.current.style.opacity = String(latestA);
+        latestRef.current.style.transform = `translate3d(-50%,${(1 - latestA) * 18}px,0)`;
+        latestRef.current.style.pointerEvents = latestA > 0.05 ? 'auto' : 'none';
+      }
+
       const pr = span(pp, RIB_A, RIB_B);
       const head = mix(0, PATH_L + cards.length * STEP, pr);
       for (const c of cards) {
@@ -645,6 +653,12 @@ export default function Home() {
           </div>
           <div id="rule" ref={ruleRef} />
 
+          <Link className="home-latest" ref={latestRef} to="/latest" aria-label={`Open latest release: ${featured.title}`}>
+            <span className="home-latest__meta">Latest release · {featured.kind} · {featured.year ?? 'Undated'}</span>
+            <strong>{featured.title}</strong>
+            <span className="home-latest__action">Open release panel <ArrowIcon width="13" height="13" /></span>
+          </Link>
+
           <canvas id="gl" ref={canvasRef} data-testid="ribbon-canvas" />
 
           <div
@@ -675,7 +689,7 @@ export default function Home() {
             ))}
           </div>
 
-          <Link id="hint" ref={hintRef} to={`/catalog/${featured.id}`}>
+          <Link id="hint" ref={hintRef} to="/latest">
             <span>{featured.title.toUpperCase()} EP</span>
             <ArrowIcon width="13" height="13" />
           </Link>
@@ -711,6 +725,7 @@ export default function Home() {
               <button
                 type="button"
                 className="acts__menu"
+                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={menuOpen}
                 aria-controls="vante-menu-overlay"
                 onClick={() => setMenuOpen(true)}
@@ -783,7 +798,7 @@ export default function Home() {
               <div>
                 <p className="vante-menu__group-label">Featured release</p>
                 <Link
-                  to={`/catalog/${featured.id}`}
+                  to="/latest"
                   className="vante-menu__featured"
                   onClick={() => setMenuOpen(false)}
                 >

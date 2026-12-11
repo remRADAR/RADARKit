@@ -12,6 +12,11 @@ const pageMeta = {
     description: 'Chudy Almeida is a Mozambican singer and songwriter from Maputo. Singing since the age of seven, she moves across marrabenta, Afrobeat and Amapiano — most recently the 2026 Unshakable EP.',
     type: 'website',
   },
+  '/latest': {
+    title: `Latest Release — ${artist.displayName}`,
+    description: `Listen to the latest release from ${artist.displayName} and explore the full catalogue.`,
+    type: 'website',
+  },
   '/catalog': {
     title: `Music Catalogue — ${artist.displayName}`,
     description: `Explore the official catalogue of ${artist.displayName}, including Unshakable, singles and early releases from the public platform catalogue.`,

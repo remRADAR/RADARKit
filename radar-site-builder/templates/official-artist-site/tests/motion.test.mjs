@@ -138,6 +138,6 @@ test('the RADARMatrix index is valid JSON and declares its status', () => {
   const index = JSON.parse(raw);
   assert.equal(index.status, 'reference');
   assert.ok(Array.isArray(index.components) && index.components.length > 0);
-  assert.ok(Array.isArray(index.templates) && index.templates.length === 6);
+  assert.ok(Array.isArray(index.templates) && index.templates.length === 8);
   assert.deepEqual(index.theming.overrideVariables, ['--gold', '--gold-bright', '--gold-faint']);
 });

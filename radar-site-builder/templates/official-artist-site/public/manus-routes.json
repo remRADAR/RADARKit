@@ -1,10 +1,36 @@
 {
   "routes": [
-    { "path": "/", "title": "Home" },
-    { "path": "/catalog", "title": "Catalog" },
-    { "path": "/catalog/:id", "title": "Release detail" },
-    { "path": "/press", "title": "Press" },
-    { "path": "/media", "title": "Media" },
-    { "path": "/artist", "title": "Artist" }
+    {
+      "path": "/",
+      "title": "Home"
+    },
+    {
+      "path": "/catalog",
+      "title": "Catalog"
+    },
+    {
+      "path": "/latest",
+      "title": "Latest release"
+    },
+    {
+      "path": "/dashboard",
+      "title": "Artist dashboard (local draft)"
+    },
+    {
+      "path": "/catalog/:id",
+      "title": "Release detail"
+    },
+    {
+      "path": "/press",
+      "title": "Press"
+    },
+    {
+      "path": "/media",
+      "title": "Media"
+    },
+    {
+      "path": "/artist",
+      "title": "Artist"
+    }
   ]
 }

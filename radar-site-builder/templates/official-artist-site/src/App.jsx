@@ -4,6 +4,8 @@ import { Header, Footer, BackToTop } from './components/Layout.jsx';
 import { ScrollRail } from './components/Motion.jsx';
 import { refreshScroll } from './lib/scrollBus.js';
 import Home from './pages/Home.jsx';
+import Latest from './pages/Latest.jsx';
+import Dashboard from './pages/Dashboard.jsx';
 import Catalog from './pages/Catalog.jsx';
 import ReleaseDetail from './pages/ReleaseDetail.jsx';
 import Press from './pages/Press.jsx';
@@ -70,10 +72,12 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/catalog" element={<Catalog />} />
+          <Route path="/latest" element={<Latest />} />
           <Route path="/catalog/:id" element={<ReleaseDetail />} />
           <Route path="/press" element={<Press />} />
           <Route path="/media" element={<Media />} />
           <Route path="/artist" element={<Artist />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>

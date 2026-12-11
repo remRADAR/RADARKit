@@ -15,7 +15,7 @@ import { soloReleases, collaborations } from '../src/content/releases.js';
 import { press } from '../src/content/press.js';
 import { videos, channels, photography } from '../src/content/media.js';
 import { sources } from '../src/content/sources.js';
-import { sortedSolo, sortedCollaborations, allReleases, catalogStats, featuredRelease } from '../src/lib/catalog.js';
+import { sortedSolo, sortedCollaborations, allReleases, catalogStats, featuredRelease, latestRelease, releaseLinksFromDraft, validateReleaseDraft } from '../src/lib/catalog.js';
 
 const everything = JSON.stringify({
   artist, career, soloReleases, collaborations, press, videos, channels, sources,
@@ -233,6 +233,29 @@ test('the featured release exists and comes from the solo set', () => {
   assert.ok(soloReleases.some((r) => r.id === featured.id));
 });
 
+test('latest selector and draft link model stay generic and deterministic', () => {
+  assert.equal(latestRelease().id, featuredRelease().id);
+  assert.deepEqual(releaseLinksFromDraft({
+    spotifyUrl: ' https://open.spotify.com/album/example ',
+    appleMusicUrl: 'http://music.apple.com/bad',
+    youtubeUrl: '',
+  }), [{ platform: 'Spotify', url: 'https://open.spotify.com/album/example' }]);
+  assert.deepEqual(validateReleaseDraft({ title: '', preSaveUrl: 'http://example.com', youtubeUrl: 'javascript:bad' }), {
+    title: 'Add a release title.',
+    preSaveUrl: 'Pre-save links must use HTTPS.',
+    youtubeUrl: 'YouTube links must use HTTPS.',
+  });
+});
+
+test('latest page preserves a single heading and image sharpness guarantees', () => {
+  const latest = fs.readFileSync(new URL('../src/pages/Latest.jsx', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../src/styles/vante.css', import.meta.url), 'utf8');
+  assert.match(latest, /<h2[^>]+id=\"latest-heading\"/);
+  assert.match(latest, /latestRelease/);
+  assert.match(css, /object-position: center/);
+  assert.match(css, /filter: none/);
+});
+
 test('catalog stats agree with the source arrays', () => {
   assert.equal(catalogStats.solo, soloReleases.length);
   assert.equal(catalogStats.collaborations, collaborations.length);
@@ -245,6 +268,8 @@ test('preview route manifest declares every application page route', () => {
   assert.deepEqual(manifest.routes.map((route) => route.path), [
     '/',
     '/catalog',
+    '/latest',
+    '/dashboard',
     '/catalog/:id',
     '/press',
     '/media',

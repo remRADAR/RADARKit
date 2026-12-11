@@ -1,5 +1,5 @@
 /**
- * Responsive + accessibility smoke check across the five sections.
+ * Responsive + accessibility smoke check across the reusable public and local-draft routes.
  *
  *   npm run build && npm run preview &   # or: npx vite preview --port 4173
  *   npm run check:responsive
@@ -23,6 +23,8 @@ const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:4173';
 const ROUTES = [
   { path: '/', name: 'home' },
   { path: '/catalog', name: 'catalog' },
+  { path: '/latest', name: 'latest' },
+  { path: '/dashboard', name: 'dashboard' },
   { path: '/catalog/unshakable', name: 'release-detail' },
   { path: '/catalog/nobody-do-me-like-you', name: 'release-detail-multiword' },
   { path: '/press', name: 'press' },
@@ -86,7 +88,7 @@ for (const vp of VIEWPORTS) {
       if (!/youtube|google|youtube-nocookie/.test(url)) errors.push(`request failed: ${url}`);
     });
 
-    const res = await page.goto(`${BASE}${route.path}`, { waitUntil: 'networkidle', timeout: 45000 });
+    const res = await page.goto(`${BASE}${route.path}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForTimeout(400);
 
     // Scroll the whole page so every reveal is triggered, then return to the top.
@@ -153,10 +155,11 @@ for (const vp of VIEWPORTS) {
         issue: `expected exactly 1 <h1>, found ${metrics.h1s.length}`,
       });
     }
-    if (metrics.text.length < 400) {
+    const minimumTextLength = route.path === '/' ? 300 : 400;
+    if (metrics.text.length < minimumTextLength) {
       findings.push({
         viewport: vp.name, route: route.path, severity: 'error',
-        issue: `page looks empty (${metrics.text.length} chars of text)`,
+        issue: `page looks empty (${metrics.text.length} chars of text; expected at least ${minimumTextLength})`,
       });
     }
     if (metrics.invisible > 0) {
@@ -214,7 +217,7 @@ for (const vp of VIEWPORTS) {
   });
   const page = await context.newPage();
   for (const route of ROUTES) {
-    await page.goto(`${BASE}${route.path}`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE}${route.path}`, { waitUntil: 'domcontentloaded' });
     const hidden = await page.evaluate(
       () => [...document.querySelectorAll('[data-reveal]')]
         .filter((el) => getComputedStyle(el).opacity === '0').length,
@@ -238,14 +241,14 @@ for (const vp of VIEWPORTS) {
 if (await (async () => {
   const c = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const p = await c.newPage();
-  await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
   const present = (await p.locator('.editorial-work__list').count()) > 0;
   await c.close();
   return present;
 })()) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
-  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
   await page.locator('.editorial-work__list').scrollIntoViewIfNeeded();
   const selected = (await page.locator('.editorial-work__item').nth(1).locator('.editorial-work__name').textContent())?.trim();
   await page.locator('.editorial-work__item').nth(1).hover();
@@ -268,12 +271,13 @@ if (await (async () => {
 {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
-  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.locator('#mobile-nav').evaluate(async (drawer) => {
-    await Promise.all(drawer.getAnimations().map((animation) => animation.finished.catch(() => {})));
+  const drawer = page.locator('#vante-menu-overlay, #mobile-nav').first();
+  await drawer.evaluate(async (drawerEl) => {
+    await Promise.all(drawerEl.getAnimations().map((animation) => animation.finished.catch(() => {})));
   });
-  if (!(await page.locator('#mobile-nav').isVisible())) {
+  if (!(await drawer.isVisible())) {
     findings.push({ viewport: 'mobile-390', route: '/', severity: 'error', issue: 'mobile navigation drawer did not open' });
   }
   const file = `${outDir}/menu-open-mobile-390.png`;

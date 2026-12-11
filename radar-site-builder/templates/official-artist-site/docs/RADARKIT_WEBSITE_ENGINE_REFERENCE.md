@@ -109,6 +109,8 @@ type Asset = {
       { "type": "featuredVideo", "props": { "videoId": "matimba-official" } }
     ]},
     { "path": "/catalog", "template": "catalogue" },
+    { "path": "/latest", "template": "latest-release" },
+    { "path": "/dashboard", "template": "artist-dashboard", "note": "browser-local draft workflow only" },
     { "path": "/catalog/:id", "template": "release-detail" },
     { "path": "/press", "template": "press-archive" },
     { "path": "/media", "template": "media-archive" },
@@ -164,7 +166,7 @@ Rule 5 is the one that would have caught the Chudy defect automatically.
 
 - Mobile-first CSS; fluid `clamp()` type; no fixed pixel heights on text blocks.
 - Breakpoints: 520, 760, 820, 1024.
-- The engine's acceptance gate must run the same sweep used here: 6 routes ×
+- The engine's acceptance gate must run the same sweep used here: 8 routes ×
   7 widths, asserting no overflow, no broken images, one `h1`, no console errors.
 
 ## 10. How interactions and animations are configured
@@ -266,3 +268,7 @@ needs:
    passed 19/19 while shipping 17 foreign images.
 5. **Never invent a destination.** The Amazon link pointed at Apple Music; the
    correct fix was deletion, not a guess.
+
+### Release workflow parity
+
+The template includes a generic `/latest` release panel and a `/dashboard` browser-local draft workflow. The workflow stages an upcoming title, release date, writing, pre-save URL, and Spotify, Apple Music, and YouTube destinations. It validates HTTPS links and explicitly does not imply authentication, persistence, approvals, audit history, or permanent publishing.
