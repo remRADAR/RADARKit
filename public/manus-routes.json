@@ -2,6 +2,6 @@
   "routes": [
     { "path": "/", "title": "RADARKit workspace" },
     { "path": "/social-studio", "title": "Social Studio" },
-    { "path": "/remradar", "title": "remRADAR — RADARCharts by REM" }
+    { "path": "/rem", "title": "remRADAR — RADARCharts by REM" }
   ]
 }

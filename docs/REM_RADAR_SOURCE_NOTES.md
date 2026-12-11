@@ -1,6 +1,6 @@
 # REM Radar source notes
 
-Checked 11 December 2026 for the local `/remradar` preview. These are public sources and should be rechecked before production publication.
+Checked 11 December 2026 for the local `/rem` preview. These are public sources and should be rechecked before production publication.
 
 ## Official profiles
 
@@ -33,4 +33,4 @@ The official channel page exposes Besting, Benzema, Stupid Queue, Rebirth, Holy 
 
 ## Boundary
 
-The local page uses the requested canonical target `https://rem.radarcharts.net` in route metadata. DNS, hosting, production deployment, and replacement of the public `https://radarcharts.net/remradar` route are not changed by this repository edit.
+The local page uses the requested canonical target `https://radarcharts.net/rem` in route metadata. DNS, hosting, production deployment, and replacement of the public `https://radarcharts.net/remradar` route are not changed by this repository edit.
